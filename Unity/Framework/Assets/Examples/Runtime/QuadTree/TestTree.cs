@@ -1,5 +1,6 @@
 ﻿#if UNITY_EDITOR
 using UnityEditor;
+using UnityEngine.InputSystem;
 #endif
 using UnityEngine;
 
@@ -44,7 +45,7 @@ namespace Examples
             tree.Update();
 
 #if UNITY_EDITOR
-            if (Input.GetKeyDown(KeyCode.Space))
+            if (ExampleInput.KeyPressed(Key.Space))
             {
                 var nodeDatas = AssetDatabase.LoadAssetAtPath<QuadTreeData>("Assets/QuadTreeData.asset");
                 if (nodeDatas == null)

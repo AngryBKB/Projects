@@ -56,8 +56,8 @@ namespace Examples.Netcode.StarForce
         {
             if (isLocalPlayer && isAlive)
             {
-                var horizontal = Input.GetAxisRaw("Horizontal");
-                var vertical = Input.GetAxisRaw("Vertical");
+                var horizontal = ExampleInput.Horizontal;
+                var vertical = ExampleInput.Vertical;
                 if (horizontal != 0 || vertical != 0)
                 {
                     var input = new Vector2(horizontal, vertical);

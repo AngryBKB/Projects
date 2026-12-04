@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Framework.Logger;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Framework.Core.Game
 {
@@ -12,7 +13,8 @@ namespace Framework.Core.Game
 		public UIRoot uiRoot { get; private set; }
 		private Dictionary<string, UIGroup> groups;// = new Dictionary<string, UIGroup>();
 		private int maskEscapeCount;
-
+		private InputAction backAction;
+		
 		public bool enableEscape
 		{
 			get
@@ -53,6 +55,16 @@ namespace Framework.Core.Game
 		private void Awake()
 		{
 			uiRoot = FindObjectOfType<UIRoot>();
+
+			// Back usage 同时覆盖键盘 Escape（安卓返回键）、手柄 B 等控件
+			backAction = new InputAction("Back", binding: "*/{Back}");
+			backAction.performed += OnBack;
+			backAction.Enable();
+		}
+
+		private void OnBack(InputAction.CallbackContext context)
+		{
+			OnEscape();
 		}
 
 		protected internal override IEnumerator OnStart()
@@ -85,14 +97,6 @@ namespace Framework.Core.Game
 
 			offset = UIRoot.GetDefaultOffset();
 			yield break;
-		}
-
-		private void Update()
-		{
-			if (Input.GetKeyDown(KeyCode.Escape))
-			{
-				OnEscape();
-			}
 		}
 
 		public UIOperation OpenUI(int id, params object[] args)
@@ -450,6 +454,10 @@ namespace Framework.Core.Game
 		public void AddMaskEscapeCount(int count = 1)
 		{
 			maskEscapeCount += count;
+			if (maskEscapeCount > 0)
+			{
+				backAction?.Disable();
+			}
 		}
 
 		public void RemoveMaskEscapeCount(int count = 1)
@@ -459,6 +467,11 @@ namespace Framework.Core.Game
 			{
 				maskEscapeCount = 0;
 				Log.Error("mask escape count less than 0!");
+			}
+			
+			if (maskEscapeCount == 0)
+			{
+				backAction?.Enable();
 			}
 		}
 
@@ -472,6 +485,13 @@ namespace Framework.Core.Game
 			uiRoot = null;
 			groups = null;
 			maskEscapeCount = 0;
+			
+			if (backAction != null)
+			{
+				backAction.performed -= OnBack;
+				backAction.Dispose();
+				backAction = null;
+			}
 		}
 
 #if UNITY_EDITOR

@@ -22,7 +22,7 @@ namespace Examples.Netcode
 
         protected virtual void Move()
         {
-            var input = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
+            var input = new Vector3(ExampleInput.Horizontal, 0, ExampleInput.Vertical);
             input = Vector3.ClampMagnitude(input, 1);
             transform.position += input * (speed * Time.deltaTime);
         }

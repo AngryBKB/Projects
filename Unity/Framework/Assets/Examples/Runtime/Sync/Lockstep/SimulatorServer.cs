@@ -3,6 +3,7 @@ using Framework.Core;
 using Framework.Logger;
 using Framework.Pool;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Examples.Lockstep
 {
@@ -33,7 +34,7 @@ namespace Examples.Lockstep
                 Step();
             }
             
-            if (Input.GetKeyDown(KeyCode.P))
+            if (ExampleInput.KeyPressed(Key.P))
             {
                 Log.ErrorFormat("UpdateTick:{0}", updateTick);
                 for (var i = 0; i < updateTick; i++)

@@ -3,6 +3,7 @@ using Framework.Logger;
 using Framework.Netcode;
 using UnityEngine;
 using Examples.Extension;
+using UnityEngine.InputSystem;
 using Random = UnityEngine.Random;
 
 namespace Examples
@@ -85,24 +86,24 @@ namespace Examples
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Z))
+            if (ExampleInput.KeyPressed(Key.Z))
             {
                 RandomValue(num);
                 RandomValue(num2);
             }
-            else if (Input.GetKeyDown(KeyCode.X))
+            else if (ExampleInput.KeyPressed(Key.X))
             {
                 RandomValue(num);
             }
-            else if (Input.GetKeyDown(KeyCode.V))
+            else if (ExampleInput.KeyPressed(Key.V))
             {
                 RandomValue(num2);
             }
-            else if (Input.GetKeyDown(KeyCode.B))
+            else if (ExampleInput.KeyPressed(Key.B))
             {
                 Add(5, new ArraySegment<ushort>(), null);
             }
-            else if (Input.GetKeyDown(KeyCode.N))
+            else if (ExampleInput.KeyPressed(Key.N))
             {
                 Remove(5);
             }

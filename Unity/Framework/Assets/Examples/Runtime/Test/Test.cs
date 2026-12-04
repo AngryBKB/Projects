@@ -11,6 +11,7 @@ using Framework.GameplayTags;
 using Framework.Logger;
 using Framework.Pool;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -166,7 +167,7 @@ namespace Examples
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Space))
+            if (ExampleInput.KeyPressed(Key.Space))
             {
                 var l = new List<IUIOperate>();
                 l.Add(new UINet());

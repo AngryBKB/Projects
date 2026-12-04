@@ -1,6 +1,7 @@
 ﻿using System;
 using Framework.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Examples
 {
@@ -100,8 +101,8 @@ namespace Examples
             // 先做地面检测（CharacterController 自带，但用射线更精确）
             CheckGround();
 
-            inputMove.x = Input.GetAxis("Horizontal");
-            inputMove.y = Input.GetAxis("Vertical");
+            inputMove.x = ExampleInput.Horizontal;
+            inputMove.y = ExampleInput.Vertical;
             inputMove = Vector2.ClampMagnitude(inputMove, 1);
             
             switch (state)
@@ -128,7 +129,7 @@ namespace Examples
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.Space))
+            if (ExampleInput.KeyPressed(Key.Space))
             {
                 DoJump();
                 state = State.Airborne;
@@ -137,7 +138,7 @@ namespace Examples
 
             ResetCoyoteTimer();
             ApplyGravity();
-            var speed = Input.GetKey(KeyCode.LeftShift) ? sprintSpeed : walkSpeed;
+            var speed = ExampleInput.KeyHeld(Key.LeftShift) ? sprintSpeed : walkSpeed;
             MoveHorizontal(inputMove, speed);
         }
         

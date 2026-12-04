@@ -25,7 +25,7 @@ namespace Examples.Netcode
 
         protected virtual void Move()
         {
-            var input = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
+            var input = new Vector2(ExampleInput.Horizontal, ExampleInput.Vertical);
             input = Vector2.ClampMagnitude(input, 1);
             cachedRigidbody2D.velocity = input * speed;
         }

@@ -43,7 +43,7 @@ namespace Examples.TargetActor
         private static int InputPositionRaycast(Pawn pawn, RaycastHit[] caches, float maxDistance = 5000)
         {
             var cachedCamera = pawn.GetController().GetCamera();
-            var ray = cachedCamera.ScreenPointToRay(Input.mousePosition);
+            var ray = cachedCamera.ScreenPointToRay(ExampleInput.MousePosition);
             var hitCount = Physics.RaycastNonAlloc(ray, caches, maxDistance);
             return hitCount;
         }

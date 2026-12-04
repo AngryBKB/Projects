@@ -10,6 +10,7 @@ using Framework.Logger;
 using UnityEngine.Profiling;
 using Framework.Core.Game;
 using Framework.Pool;
+using UnityEngine.InputSystem;
 
 namespace Examples
 {
@@ -325,12 +326,12 @@ namespace Examples
         {
             frame += 1;
 
-            if (Input.GetKeyDown(KeyCode.Q))
+            if (ExampleInput.KeyPressed(Key.Q))
             {
                 image0.UnloadSprite();
             }
             
-            if (Input.GetKeyDown(KeyCode.U))
+            if (ExampleInput.KeyPressed(Key.U))
             {
                 Assets.current.UnloadUnusedAssets();
             }

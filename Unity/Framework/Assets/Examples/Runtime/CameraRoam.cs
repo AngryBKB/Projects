@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Examples
 {
@@ -27,7 +28,7 @@ namespace Examples
 
         private void Update()
         {
-            if (!Input.GetMouseButton(0))
+            if (!ExampleInput.LeftMouseHeld)
             {
                 return;
             }
@@ -38,8 +39,10 @@ namespace Examples
 
         private void Look()
         {
-            yaw += Input.GetAxis("Mouse X") * lookSpeed;
-            pitch -= Input.GetAxis("Mouse Y") * lookSpeed;
+            // 旧 InputManager 的 Mouse X/Y sensitivity 为 0.1，这里用 delta 还原同样手感
+            var mouseDelta = ExampleInput.MouseDelta * 0.1f;
+            yaw += mouseDelta.x * lookSpeed;
+            pitch -= mouseDelta.y * lookSpeed;
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
             cachedTransform.rotation = Quaternion.Euler(pitch, yaw, 0f);
         }
@@ -47,33 +50,33 @@ namespace Examples
         private void Move()
         {
             var input = Vector3.zero;
-            if (Input.GetKey(KeyCode.A))
+            if (ExampleInput.KeyHeld(Key.A))
             {
                 input.x -= 1f;
             }
 
-            if (Input.GetKey(KeyCode.D))
+            if (ExampleInput.KeyHeld(Key.D))
             {
                 input.x += 1f;
             }
 
-            if (Input.GetKey(KeyCode.W))
+            if (ExampleInput.KeyHeld(Key.W))
             {
                 input.z += 1f;
             }
 
-            if (Input.GetKey(KeyCode.S))
+            if (ExampleInput.KeyHeld(Key.S))
             {
                 input.z -= 1f;
             }
 
             var vertical = 0f;
-            if (Input.GetKey(KeyCode.Q))
+            if (ExampleInput.KeyHeld(Key.Q))
             {
                 vertical += 1f;
             }
 
-            if (Input.GetKey(KeyCode.E))
+            if (ExampleInput.KeyHeld(Key.E))
             {
                 vertical -= 1f;
             }

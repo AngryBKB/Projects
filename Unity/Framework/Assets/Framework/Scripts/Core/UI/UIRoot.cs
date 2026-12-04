@@ -3,6 +3,7 @@ using Framework.Logger;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
@@ -110,7 +111,7 @@ namespace Framework.Core
             var root = go.AddComponent<UIRoot>();
 
             var eventSystem = new GameObject("EventSystem").AddComponent<EventSystem>();
-            eventSystem.gameObject.AddComponent<StandaloneInputModule>();
+            eventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
             eventSystem.transform.SetParent(root.transform, false);
             root.eventSystem = eventSystem;
 

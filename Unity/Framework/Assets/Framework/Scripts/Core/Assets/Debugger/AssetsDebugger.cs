@@ -1,5 +1,6 @@
 ﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Networking.PlayerConnection;
 
 namespace Framework.Core
@@ -19,7 +20,7 @@ namespace Framework.Core
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Space))
+            if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
             {
                 var data = Assets.current.CreateAssetsDebuggerData();
             }

@@ -2,6 +2,7 @@
 using Framework.Logger;
 using Framework.Network;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Examples
 {
@@ -22,17 +23,17 @@ namespace Examples
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.A))
+            if (ExampleInput.KeyPressed(Key.A))
             {
                 networkDiscovery.StartServer();
             }
 
-            if (Input.GetKeyDown(KeyCode.S))
+            if (ExampleInput.KeyPressed(Key.S))
             {
                 networkDiscovery.StartDiscovery();
             }
 
-            if (Input.GetKeyDown(KeyCode.D))
+            if (ExampleInput.KeyPressed(Key.D))
             {
                 networkDiscovery.Shutdown();
             }

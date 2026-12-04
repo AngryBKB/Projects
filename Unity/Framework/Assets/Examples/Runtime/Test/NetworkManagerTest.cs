@@ -2,6 +2,7 @@
 using Framework.Logger;
 using Framework.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Examples
 {
@@ -15,14 +16,14 @@ namespace Examples
         {
             if (isServer)
             {
-                if (Input.GetKeyDown(KeyCode.A))
+                if (ExampleInput.KeyPressed(Key.A))
                 {
                     var networkObject = spawnManager.CreateNetworkObject(2912260908);;
                     Spawn(networkObject, networkServer.localConnection);
 
                     networkObjects.Add(networkObject);
                 }
-                else if (Input.GetKeyDown(KeyCode.B))
+                else if (ExampleInput.KeyPressed(Key.B))
                 {
                     foreach (var networkObject in networkObjects)
                     {
@@ -31,24 +32,24 @@ namespace Examples
                 
                     networkObjects.Clear();
                 }
-                else if (Input.GetKeyDown(KeyCode.D))
+                else if (ExampleInput.KeyPressed(Key.D))
                 {
                     LoadScene("New Scene", true);
                 }
-                else if (Input.GetKeyDown(KeyCode.M))
+                else if (ExampleInput.KeyPressed(Key.M))
                 {
                     spawnManager.CreateNetworkObject(3834327976);
                 }
             }
             else if (isClient)
             {
-                if (Input.GetKeyDown(KeyCode.A))
+                if (ExampleInput.KeyPressed(Key.A))
                 {
                     var message = new ClientCreateObjectMessage();
                     message.assetId = 2912260908;
                     networkClient.Send(message);
                 }
-                else if (Input.GetKeyDown(KeyCode.M))
+                else if (ExampleInput.KeyPressed(Key.M))
                 {
                     spawnManager.CreateNetworkObject(3834327976);
                 }

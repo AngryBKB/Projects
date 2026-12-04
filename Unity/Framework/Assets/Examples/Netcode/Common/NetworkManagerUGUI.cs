@@ -2,6 +2,7 @@
 using Framework.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace Examples.Netcode
@@ -38,7 +39,7 @@ namespace Examples.Netcode
             {
                 var go = new GameObject(nameof(EventSystem));
                 go.AddComponent<EventSystem>();
-                go.AddComponent<StandaloneInputModule>();
+                go.AddComponent<InputSystemUIInputModule>();
             }
         }
 

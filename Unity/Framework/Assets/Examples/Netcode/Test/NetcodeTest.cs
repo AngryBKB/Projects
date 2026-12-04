@@ -4,6 +4,7 @@ using Framework.Logger;
 using Framework.Netcode;
 using Framework.Serialization;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using Random = UnityEngine.Random;
 
 namespace Examples.Netcode.Test
@@ -22,7 +23,7 @@ namespace Examples.Netcode.Test
             {
                 Move();
 
-                if (Input.GetKeyDown(KeyCode.Z))
+                if (ExampleInput.KeyPressed(Key.Z))
                 {
                     Add(null);
                     using var writer = new BufferWriter(1024);
@@ -37,12 +38,12 @@ namespace Examples.Netcode.Test
                         networkManager.customMessageManager.SendNamedMessageToServer(MessageName, writer);
                     }
                 }
-                else if (Input.GetKeyDown(KeyCode.X))
+                else if (ExampleInput.KeyPressed(Key.X))
                 {
                     Add1(null);
                     Add2(0);
                 }
-                else if (Input.GetKeyDown(KeyCode.T))
+                else if (ExampleInput.KeyPressed(Key.T))
                 {
                     var x = Random.Range(-10, 10);
                     var z = Random.Range(-10, 10);
@@ -52,13 +53,13 @@ namespace Examples.Netcode.Test
 
             if (isServer)
             {
-                if (Input.GetKeyDown(KeyCode.Space))
+                if (ExampleInput.KeyPressed(Key.Space))
                 {
                     networkObject1 = Instantiate(prefab);
                     networkManager.Spawn(networkObject1);
                 }
 
-                if (Input.GetKeyDown(KeyCode.P))
+                if (ExampleInput.KeyPressed(Key.P))
                 {
                     networkManager.networkServer.ReplacePlayerForConnection(networkManager.networkServer.localConnection, networkObject1);
                 }

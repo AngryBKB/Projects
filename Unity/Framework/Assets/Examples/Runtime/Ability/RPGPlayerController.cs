@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using Framework.Core;
 using Framework.Core.Game;
 using Framework.GameplayAbilities;
+using UnityEngine.InputSystem;
 
 namespace Examples
 {
@@ -17,12 +18,12 @@ namespace Examples
         private RPGUnit unit;
         private AbilitySystemComponent abilitySystemComponent;
 
-        private readonly List<KeyCode> activateKeyCodes = new List<KeyCode>(4)
+        private readonly List<Key> activateKeyCodes = new List<Key>(4)
         {
-            KeyCode.Alpha1,
-            KeyCode.Alpha2,
-            KeyCode.Alpha3,
-            KeyCode.Alpha4
+            Key.Digit1,
+            Key.Digit2,
+            Key.Digit3,
+            Key.Digit4
         };
 
         protected override void Start()
@@ -57,30 +58,30 @@ namespace Examples
             var count = activateKeyCodes.Count;
             for (var i = 0; i < count; i++)
             {
-                if (Input.GetKeyDown(activateKeyCodes[i]))
+                if (ExampleInput.KeyPressed(activateKeyCodes[i]))
                 {
                     unit.TryActivateAbilityByIndex(i);
                     break;
                 }
             }
             
-            if (Input.GetMouseButtonDown(0))
+            if (ExampleInput.LeftMousePressed)
             {
                 if (!EventSystem.current.IsPointerOverGameObject())
                 {
                     abilitySystemComponent.TargetConfirm();
                 }
             }
-            else if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.S))
+            else if (ExampleInput.RightMousePressed || ExampleInput.KeyPressed(Key.S))
             {
                 abilitySystemComponent.TargetCancel();
             }
             
-            if (Input.GetKeyDown(KeyCode.Q))
+            if (ExampleInput.KeyPressed(Key.Q))
             {
                 SwitchUnit(-1);
             }
-            else if (Input.GetKeyDown(KeyCode.E))
+            else if (ExampleInput.KeyPressed(Key.E))
             {
                 SwitchUnit(1);
             }
@@ -90,7 +91,7 @@ namespace Examples
 
         private void Move()
         {
-            var input = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
+            var input = new Vector3(ExampleInput.Horizontal, 0, ExampleInput.Vertical);
             input = Vector3.ClampMagnitude(input, 1);
             unit.AddMovementInput(input);
         }

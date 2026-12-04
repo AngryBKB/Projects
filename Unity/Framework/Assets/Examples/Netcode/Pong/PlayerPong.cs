@@ -11,7 +11,7 @@ namespace Examples.Netcode.Pong
         {
             // only let the local player control the racket.
             // don't control other player's rackets
-            cachedRigidbody2D.velocity = new Vector2(0, Input.GetAxis("Vertical") * speed);
+            cachedRigidbody2D.velocity = new Vector2(0, ExampleInput.Vertical * speed);
         }
         
         [TargetRpc]

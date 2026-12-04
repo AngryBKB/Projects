@@ -61,8 +61,10 @@ namespace Examples
         /// <summary>读取视角输入并更新 yaw/pitch</summary>
         private void HandleInput()
         {
-            var lookX = Input.GetAxis("Mouse X") * MouseSensitivity;
-            var lookY = Input.GetAxis("Mouse Y") * MouseSensitivity;
+            // 旧 InputManager 的 Mouse X/Y sensitivity 为 0.1，这里用 delta 还原同样手感
+            var mouseDelta = ExampleInput.MouseDelta * 0.1f;
+            var lookX = mouseDelta.x * MouseSensitivity;
+            var lookY = mouseDelta.y * MouseSensitivity;
             yaw += lookX * YawSpeed * Time.deltaTime;
             pitch -= lookY * PitchSpeed * Time.deltaTime;
             pitch = Mathf.Clamp(pitch, PitchMin, PitchMax);

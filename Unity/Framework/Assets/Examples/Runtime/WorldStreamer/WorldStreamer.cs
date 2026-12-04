@@ -115,7 +115,7 @@ namespace Examples
                 Resources.UnloadUnusedAssets();
             }
 
-            if (Input.GetMouseButtonDown(0))
+            if (ExampleInput.LeftMousePressed)
             {
                 var x = Random.Range(-1000f, 1000f);
                 var z = Random.Range(-1000f, 1000f);

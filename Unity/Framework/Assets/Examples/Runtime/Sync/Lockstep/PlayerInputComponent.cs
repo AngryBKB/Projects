@@ -2,6 +2,7 @@
 using Framework.Logger;
 using Framework.Pool;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using Random = UnityEngine.Random;
 using Framework.Core.Game;
 using Framework.Core.Extension;
@@ -52,39 +53,39 @@ namespace Examples.Lockstep
                 move = new LVector2(input.x, input.y);
             }
             
-            if (Input.GetKey(KeyCode.A))
+            if (ExampleInput.KeyHeld(Key.A))
             {
                 move.x -= 1;
             }
             
-            if (Input.GetKey(KeyCode.D))
+            if (ExampleInput.KeyHeld(Key.D))
             {
                 move.x += 1;
             }
             
-            if (Input.GetKey(KeyCode.W))
+            if (ExampleInput.KeyHeld(Key.W))
             {
                 move.y += 1;
             }
             
-            if (Input.GetKey(KeyCode.S))
+            if (ExampleInput.KeyHeld(Key.S))
             {
                 move.y -= 1;
             }
             
             Move(move);
 
-            if (Input.GetKeyDown(KeyCode.LeftShift))
+            if (ExampleInput.KeyPressed(Key.LeftShift))
             {
                 Sprint(StateInput.Enter);
             }
             
-            if (Input.GetKeyUp(KeyCode.LeftShift))
+            if (ExampleInput.KeyReleased(Key.LeftShift))
             {
                 Sprint(StateInput.Leave);
             }
 
-            if (Input.GetKeyDown(KeyCode.Space))
+            if (ExampleInput.KeyPressed(Key.Space))
             {
                 var x = Random.Range(-20000, 20000);
                 var y = Random.Range(-20000, 20000);

@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Examples
 {
@@ -11,7 +12,7 @@ namespace Examples
         
         private Transform cachedTransform;
         private Vector3 targetPosition;
-        private Vector3 prevMousePosition;
+        private Vector2 prevMousePosition;
         
         private void Awake()
         {
@@ -21,18 +22,22 @@ namespace Examples
 
         private void Update()
         {
-            if (Input.GetMouseButtonDown(0))
+            var mouse = Mouse.current;
+            if (mouse != null)
             {
-                prevMousePosition = Input.mousePosition;
-            }
-            else if (Input.GetMouseButton(0))
-            {
-                var mousePosition = Input.mousePosition;
-                var deltaPosition = (mousePosition - prevMousePosition) * moveSpeed;
-                targetPosition.x = Mathf.Clamp(targetPosition.x - deltaPosition.x, moveLimitX.x, moveLimitX.y);
-                targetPosition.z = Mathf.Clamp(targetPosition.z - deltaPosition.y, moveLimitZ.x, moveLimitZ.y);
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    prevMousePosition = mouse.position.ReadValue();
+                }
+                else if (mouse.leftButton.isPressed)
+                {
+                    var mousePosition = mouse.position.ReadValue();
+                    var deltaPosition = (mousePosition - prevMousePosition) * moveSpeed;
+                    targetPosition.x = Mathf.Clamp(targetPosition.x - deltaPosition.x, moveLimitX.x, moveLimitX.y);
+                    targetPosition.z = Mathf.Clamp(targetPosition.z - deltaPosition.y, moveLimitZ.x, moveLimitZ.y);
 
-                prevMousePosition = mousePosition;
+                    prevMousePosition = mousePosition;
+                }
             }
 
             cachedTransform.position = Vector3.Lerp(cachedTransform.position, targetPosition, moveLerpTime * Time.deltaTime);
