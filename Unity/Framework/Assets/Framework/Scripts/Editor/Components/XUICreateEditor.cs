@@ -51,6 +51,29 @@ namespace Framework.Editor
             return gameObject;
         }
 
+        [MenuItem("GameObject/UI/XLocText")]
+        private static void CreateXLocText(MenuCommand menuCommand)
+        {
+            var parent = GetParent(menuCommand);
+            var child = CreateXLocTextInternal();
+            PlaceUIElementRoot(child, parent);
+        }
+
+        private static GameObject CreateXLocTextInternal()
+        {
+            var gameObject = new GameObject("XLocText");
+
+            var rectTransform = gameObject.AddComponent<RectTransform>();
+            rectTransform.sizeDelta = new Vector2(160, 30);
+
+            var xLocText = gameObject.AddComponent<XLocText>();
+            xLocText.text = "New LocText";
+            xLocText.alignment = TextAnchor.MiddleCenter;
+            xLocText.raycastTarget = false;
+
+            return gameObject;
+        }
+
         [MenuItem("GameObject/UI/XTextMeshProUGUI")]
         private static void CreateXTextMeshProUGUI(MenuCommand menuCommand)
         {
@@ -64,13 +87,37 @@ namespace Framework.Editor
             var gameObject = new GameObject("XTextMeshProUGUI");
 
             var rectTransform = gameObject.AddComponent<RectTransform>();
-            rectTransform.sizeDelta = new Vector2(160, 30);
+            rectTransform.sizeDelta = TMP_Settings.defaultTextMeshProUITextContainerSize;
 
             var xText = gameObject.AddComponent<XTextMeshProUGUI>();
             xText.text = "New Text";
             xText.alignment = TextAlignmentOptions.Center;
             xText.raycastTarget = false;
             xText.font = TMP_Settings.defaultFontAsset;
+
+            return gameObject;
+        }
+
+        [MenuItem("GameObject/UI/XLocTextMeshProUGUI")]
+        private static void CreateXLocTextMeshProUGUI(MenuCommand menuCommand)
+        {
+            var parent = GetParent(menuCommand);
+            var child = CreateXLocTextMeshProUGUIInternal();
+            PlaceUIElementRoot(child, parent);
+        }
+
+        private static GameObject CreateXLocTextMeshProUGUIInternal()
+        {
+            var gameObject = new GameObject("XLocTextMeshProUGUI");
+
+            var rectTransform = gameObject.AddComponent<RectTransform>();
+            rectTransform.sizeDelta = new Vector2(200, 50);
+
+            var xLocText = gameObject.AddComponent<XLocTextMeshProUGUI>();
+            xLocText.text = "New LocText";
+            xLocText.alignment = TextAlignmentOptions.Center;
+            xLocText.raycastTarget = false;
+            xLocText.font = TMP_Settings.defaultFontAsset;
 
             return gameObject;
         }
@@ -121,7 +168,7 @@ namespace Framework.Editor
         private static void CreateXButton(MenuCommand menuCommand)
         {
             var parent = GetParent(menuCommand);
-            var button = CreateXButtonInternal();
+            var button = CreateXButtonInternal("XButton", new Vector2(160, 30));
             var text = CreateXTextInternal();
             var xText = text.GetComponent<XText>();
             xText.color = new Color(0.1961f, 0.196f, 0.1961f);
@@ -135,12 +182,12 @@ namespace Framework.Editor
             PlaceUIElementRoot(button, parent);
         }
 
-        private static GameObject CreateXButtonInternal()
+        private static GameObject CreateXButtonInternal(string name, Vector2 size)
         {
-            var gameObject = new GameObject("XButton");
+            var gameObject = new GameObject(name);
 
             var rectTransform = gameObject.AddComponent<RectTransform>();
-            rectTransform.sizeDelta = new Vector2(160, 30);
+            rectTransform.sizeDelta = size;
 
             var xButton = gameObject.AddComponent<XButton>();
             var xImage = gameObject.AddComponent<XImage>();
@@ -155,7 +202,7 @@ namespace Framework.Editor
         private static void CreateXButtonTMP(MenuCommand menuCommand)
         {
             var parent = GetParent(menuCommand);
-            var button = CreateXButtonInternal();
+            var button = CreateXButtonInternal("XButton (TMP)", TMP_Settings.defaultTextMeshProUITextContainerSize);
             var text = CreateXTextMeshProUGUIInternal();
             var xText = text.GetComponent<XTextMeshProUGUI>();
             xText.color = new Color(0.1961f, 0.196f, 0.1961f);
