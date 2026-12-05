@@ -13,7 +13,7 @@ namespace Examples
         private Text speed;
         private Text progress;
         private Button pauseBtn;
-        private Text pauseTxt;
+        private XTextMeshProUGUI pauseTxt;
         private Button startBtn;
         private Button closeBtn;
         private TMP_InputField inputField;
@@ -31,7 +31,7 @@ namespace Examples
             inputField = transform.Find("inputField").GetComponent<TMP_InputField>();
             startBtn = transform.Find("startBtn").GetComponent<Button>();
             pauseBtn = transform.Find("pauseBtn").GetComponent<Button>();
-            pauseTxt = transform.Find("pauseBtn/XText").GetComponent<Text>();
+            pauseTxt = transform.Find("pauseBtn/XText").GetComponent<XTextMeshProUGUI>();
             closeBtn = transform.Find("closeBtn").GetComponent<Button>();
 
             pauseTxt.text = GameContext.localization.Get("Pause");

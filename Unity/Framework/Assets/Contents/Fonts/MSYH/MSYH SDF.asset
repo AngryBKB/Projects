@@ -92282,7 +92282,8 @@ MonoBehaviour:
           m_YAdvance: 0
       m_FeatureLookupFlags: 0
   fallbackFontAssets: []
-  m_FallbackFontAssetTable: []
+  m_FallbackFontAssetTable:
+  - {fileID: 11400000, guid: 6ae5573f65940994b9a3245748463270, type: 2}
   m_CreationSettings:
     sourceFontFileName: 
     sourceFontFileGUID: 6d1fc03ec2ccf0248a5fc076bfad992b

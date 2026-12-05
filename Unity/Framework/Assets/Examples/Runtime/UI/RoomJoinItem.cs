@@ -8,8 +8,8 @@ namespace Examples
 {
     public class RoomJoinItem : MonoBehaviour
     {
-        public XText idTxt;
-        public XText numTxt;
+        public XTextMeshProUGUI idTxt;
+        public XTextMeshProUGUI numTxt;
         public XButton joinBtn;
 
         private RoomSimpleData data;

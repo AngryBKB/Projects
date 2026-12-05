@@ -7,8 +7,8 @@ namespace Examples
 {
     public class LockstepLoadingItem : MonoBehaviour
     {
-        public XText nameTxt;
-        public XText percentTxt;
+        public XTextMeshProUGUI nameTxt;
+        public XTextMeshProUGUI percentTxt;
         public float valueSpeed = 5;
 
         private float currValue;

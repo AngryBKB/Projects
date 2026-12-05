@@ -17,7 +17,7 @@ namespace Examples
     public class MainUI : UIBase
     {
         private GameObject root;
-        private XLocText content;
+        private XLocTextMeshProUGUI content;
         public XButton saveBtn;
         public XButton loadBtn;
         private XRawImage rawImage;
@@ -34,7 +34,7 @@ namespace Examples
         public XButton button1;
         public XButton button2;
         public XButton button3;
-        public XText frameTxt;
+        public XTextMeshProUGUI frameTxt;
 
         public XButton settingBtn;
         public XButton playBtn;
@@ -50,8 +50,8 @@ namespace Examples
         public XButton scrollListDemoBtn;
         
         public TypeWriter typeWriter;
-        public XText timerTxt;
-        public XText timeTxt;
+        public XTextMeshProUGUI timerTxt;
+        public XTextMeshProUGUI timeTxt;
         public XTextMeshProUGUI xTextPro;
         public Animation anim;
 
@@ -88,7 +88,7 @@ namespace Examples
         protected override void OnInit()
         {
             root = transform.Find("Root").gameObject;
-            content = transform.Find("Root/LeftPanel/LocText").GetComponent<XLocText>();
+            content = transform.Find("Root/LeftPanel/LocText").GetComponent<XLocTextMeshProUGUI>();
             rawImage = transform.Find("Image").GetComponent<XRawImage>();
 
             button0 = transform.Find("Root/LeftPanel/Button").GetComponent<XButton>();

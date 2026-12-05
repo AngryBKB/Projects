@@ -11,7 +11,7 @@ namespace Examples
             uiFloat = ui;
             uiFloat.SetTarget(cachedTransform.Find("Follow"));
 
-            var text = uiFloat.transform.Find("XText").GetComponent<XText>();
+            var text = uiFloat.transform.Find("XText").GetComponent<XTextMeshProUGUI>();
             text.text = unit.userName;
         }
     }

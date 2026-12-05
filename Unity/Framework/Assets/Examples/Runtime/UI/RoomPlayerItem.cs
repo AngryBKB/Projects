@@ -6,7 +6,7 @@ namespace Examples
 {
     public class RoomPlayerItem : MonoBehaviour
     {
-        public XText nameTxt;
+        public XTextMeshProUGUI nameTxt;
         
         public void Init(RoomPlayerData data)
         {

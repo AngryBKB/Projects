@@ -11,9 +11,9 @@ namespace Examples
 {
     public class RoomLocalJoinItem : MonoBehaviour
     {
-        public XText idTxt;
-        public XText numTxt;
-        public XText ipPortTxt;
+        public XTextMeshProUGUI idTxt;
+        public XTextMeshProUGUI numTxt;
+        public XTextMeshProUGUI ipPortTxt;
         public XButton joinBtn;
 
         private RoomLocalJoinUI.NetworkResponseData data;

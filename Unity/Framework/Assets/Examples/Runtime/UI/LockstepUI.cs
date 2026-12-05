@@ -10,13 +10,13 @@ namespace Examples
     public class LockstepUI : UI
     {
         public XButton closeBtn;
-        public XText frameTxt;
-        public XText timeTxt;
+        public XTextMeshProUGUI frameTxt;
+        public XTextMeshProUGUI timeTxt;
         public Slider slider;
         public Joystick joystick;
         public XButton speedBtn;
 
-        private XText speedTxt;
+        private XTextMeshProUGUI speedTxt;
         private Coroutine updateCoroutine;
         private float targetSliderValue;
 
@@ -26,7 +26,7 @@ namespace Examples
         {
             closeBtn.AddListener(LockstepProcedure.ExitGame);
             speedBtn.AddListener(ChangeSpeed);
-            speedTxt = speedBtn.transform.Find("XText").GetComponent<XText>();
+            speedTxt = speedBtn.transform.Find("XText").GetComponent<XTextMeshProUGUI>();
             world = LockstepManager.Instance.world;
             world.onAfterTick += OnTick;
 

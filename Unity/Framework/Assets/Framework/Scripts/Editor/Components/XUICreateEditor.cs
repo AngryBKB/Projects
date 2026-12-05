@@ -1,4 +1,5 @@
 ﻿using Framework.Core;
+using TMPro;
 using UnityEngine;
 using UnityEditor;
 using UnityEngine.UI;
@@ -43,9 +44,33 @@ namespace Framework.Editor
             rectTransform.sizeDelta = new Vector2(160, 30);
             
             var xText = gameObject.AddComponent<XText>();
-            xText.text = "New XText";
+            xText.text = "New Text";
             xText.alignment = TextAnchor.MiddleCenter;
             xText.raycastTarget = false;
+
+            return gameObject;
+        }
+
+        [MenuItem("GameObject/UI/XTextMeshProUGUI")]
+        private static void CreateXTextMeshProUGUI(MenuCommand menuCommand)
+        {
+            var parent = GetParent(menuCommand);
+            var child = CreateXTextMeshProUGUIInternal();
+            PlaceUIElementRoot(child, parent);
+        }
+
+        private static GameObject CreateXTextMeshProUGUIInternal()
+        {
+            var gameObject = new GameObject("XTextMeshProUGUI");
+
+            var rectTransform = gameObject.AddComponent<RectTransform>();
+            rectTransform.sizeDelta = new Vector2(160, 30);
+
+            var xText = gameObject.AddComponent<XTextMeshProUGUI>();
+            xText.text = "New Text";
+            xText.alignment = TextAlignmentOptions.Center;
+            xText.raycastTarget = false;
+            xText.font = TMP_Settings.defaultFontAsset;
 
             return gameObject;
         }
@@ -124,6 +149,24 @@ namespace Framework.Editor
             xButton.targetGraphic = xImage;
 
             return gameObject;
+        }
+
+        [MenuItem("GameObject/UI/XButton (TMP)")]
+        private static void CreateXButtonTMP(MenuCommand menuCommand)
+        {
+            var parent = GetParent(menuCommand);
+            var button = CreateXButtonInternal();
+            var text = CreateXTextMeshProUGUIInternal();
+            var xText = text.GetComponent<XTextMeshProUGUI>();
+            xText.color = new Color(0.1961f, 0.196f, 0.1961f);
+            var textRect = text.GetComponent<RectTransform>();
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = Vector2.zero;
+            textRect.offsetMax = Vector2.zero;
+
+            PlaceUIElementRoot(text, button);
+            PlaceUIElementRoot(button, parent);
         }
 
         private static void PlaceUIElementRoot(GameObject child, GameObject parent)

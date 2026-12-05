@@ -14,7 +14,7 @@ namespace Examples
         private XButton musicResetBtn;
         private Slider effectVolSlider;
         private XButton effectResetBtn;
-        private XText resolutionTxt;
+        private XTextMeshProUGUI resolutionTxt;
 
         #region Language
 
@@ -117,7 +117,7 @@ namespace Examples
             
             var resolutionTran = transform.Find("grid/resolution");
             var resolutionGo = resolutionTran.gameObject;
-            resolutionTxt = resolutionTran.Find("bg/resolutionTxt").GetComponent<XText>();
+            resolutionTxt = resolutionTran.Find("bg/resolutionTxt").GetComponent<XTextMeshProUGUI>();
 
 #if !UNITY_EDITOR
             if (PlatformService.platform == Platform.Windows)
