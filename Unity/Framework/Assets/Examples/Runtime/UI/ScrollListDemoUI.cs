@@ -42,7 +42,7 @@ namespace Examples
 
         public void OnItemUpdate(int index, Transform tran)
         {
-            tran.Find("text").GetComponent<Text>().text = StringUtility.ToString(index);
+            tran.Find("text").GetComponent<TextMeshProUGUI>().text = StringUtility.ToString(index);
         }
 
         private int GetInputCount()

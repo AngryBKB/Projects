@@ -18,7 +18,7 @@ namespace Examples.Netcode
         public Button startServerBtn;
         public Button startClientBtn;
         public Button shutdownBtn;
-        public Text labelTxt;
+        public TextMeshProUGUI labelTxt;
 
         private readonly StringBuilder stringBuilder = new StringBuilder(1024);
         private bool isRunning;

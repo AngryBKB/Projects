@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
 using DG.Tweening;
 using Framework.Core.Game;
@@ -11,7 +12,7 @@ namespace Examples
         private CanvasGroup canvasGroup;
         
         [SerializeField]
-        private Text text;
+        private TextMeshProUGUI text;
 
         private Sequence sequence;
         private static FloatingTextUI instance;

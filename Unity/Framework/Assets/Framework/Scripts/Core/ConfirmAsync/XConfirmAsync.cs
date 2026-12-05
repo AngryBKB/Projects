@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
 
 namespace Framework.Core
@@ -15,7 +16,7 @@ namespace Framework.Core
         protected Button sureBtn;
         
         [SerializeField]
-        protected Text contentTxt;
+        protected TextMeshProUGUI contentTxt;
 
         protected XConfirmOperation confirmOperation;
         protected Callback<XConfirmState> confirmCallback;

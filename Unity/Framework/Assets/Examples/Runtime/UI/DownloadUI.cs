@@ -10,8 +10,8 @@ namespace Examples
     public class DownloadUI : UIBase
     {
         private Slider slider;
-        private Text speed;
-        private Text progress;
+        private TextMeshProUGUI speed;
+        private TextMeshProUGUI progress;
         private Button pauseBtn;
         private XTextMeshProUGUI pauseTxt;
         private Button startBtn;
@@ -26,8 +26,8 @@ namespace Examples
         {
             base.OnInit();
             slider = transform.Find("slider").GetComponent<Slider>();
-            speed = transform.Find("speed").GetComponent<Text>();
-            progress = transform.Find("progress").GetComponent<Text>();
+            speed = transform.Find("speed").GetComponent<TextMeshProUGUI>();
+            progress = transform.Find("progress").GetComponent<TextMeshProUGUI>();
             inputField = transform.Find("inputField").GetComponent<TMP_InputField>();
             startBtn = transform.Find("startBtn").GetComponent<Button>();
             pauseBtn = transform.Find("pauseBtn").GetComponent<Button>();

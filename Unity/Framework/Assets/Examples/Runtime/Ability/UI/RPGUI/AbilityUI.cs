@@ -1,4 +1,5 @@
 ﻿using Framework.Core;
+using TMPro;
 using Framework.GameplayAbilities;
 using Framework.GameplayTags;
 using Framework.Logger;
@@ -16,7 +17,7 @@ namespace Examples
         private Image mask;
 
         [SerializeField]
-        private Text text;
+        private TextMeshProUGUI text;
 
         [SerializeField]
         private GameObject targetingGo;

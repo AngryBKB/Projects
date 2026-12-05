@@ -11,7 +11,7 @@ namespace Examples
         private Button fixBtn;
         private Button enterBtn;
         private Button skipBtn;
-        private Text versionTxt;
+        private TextMeshProUGUI versionTxt;
         private TMP_InputField ipIf;
         private TMP_InputField portIf;
         private TMP_InputField accountIf;
@@ -23,7 +23,7 @@ namespace Examples
             fixBtn = transform.Find("fixBtn").GetComponent<Button>();
             enterBtn = transform.Find("Enter/enterBtn").GetComponent<Button>();
             skipBtn = transform.Find("skipBtn").GetComponent<Button>();
-            versionTxt = transform.Find("version").GetComponent<Text>();
+            versionTxt = transform.Find("version").GetComponent<TextMeshProUGUI>();
             ipIf = transform.Find<TMP_InputField>("account/ipIf");
             portIf = transform.Find<TMP_InputField>("account/portIf");
             accountIf = transform.Find("account/accountIf").GetComponent<TMP_InputField>();

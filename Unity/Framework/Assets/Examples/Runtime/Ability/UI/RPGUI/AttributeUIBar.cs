@@ -1,4 +1,5 @@
 ﻿using Framework.Core;
+using TMPro;
 using Framework.GameplayAbilities;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,7 +18,7 @@ namespace Examples
         private Slider slider;
 
         [SerializeField]
-        private Text text;
+        private TextMeshProUGUI text;
 
         [SerializeField]
         private float slideSpeed = 10;

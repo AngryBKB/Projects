@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using TMPro;
 using Framework.Core;
 using Framework.GameplayTags;
 using UnityEngine;
@@ -9,7 +10,7 @@ namespace Examples
     public class RPGTipsView : MonoSingleton<RPGTipsView>
     {
         public GameObject tipGo;
-        public Text tipText;
+        public TextMeshProUGUI tipText;
         public float showTime = 3;
 
         private Coroutine coroutine;

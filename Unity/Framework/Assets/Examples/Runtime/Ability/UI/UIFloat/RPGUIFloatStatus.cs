@@ -1,4 +1,5 @@
 ﻿using Framework.Core.Game;
+using TMPro;
 using Framework.GameplayTags;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,7 +9,7 @@ namespace Examples
     public class RPGUIFloatStatus : MonoBehaviour
     {
         [SerializeField]
-        private Text text;
+        private TextMeshProUGUI text;
 
         private readonly SortedList<GameplayTag> statusTags = new SortedList<GameplayTag>(GetGameplayTagSort, (value1, value2) => value1 >= value2);
 

@@ -1,3 +1,4 @@
+using TMPro;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,9 +9,9 @@ namespace Framework.Core
     {
         private XConfirmAsync confirmAsync;
         private RawImage bg;
-        private Text speed;
-        private Text percent;
-        private Text progress;
+        private TextMeshProUGUI speed;
+        private TextMeshProUGUI percent;
+        private TextMeshProUGUI progress;
         private Slider slider;
         private GameObject download;
 
@@ -28,9 +29,9 @@ namespace Framework.Core
         protected virtual void Awake()
         {
             download = transform.Find("Download").gameObject;
-            speed = transform.Find("Download/speed").GetComponent<Text>();
-            progress = transform.Find("Download/desc").GetComponent<Text>();
-            percent = transform.Find("Download/percent").GetComponent<Text>();
+            speed = transform.Find("Download/speed").GetComponent<TextMeshProUGUI>();
+            progress = transform.Find("Download/desc").GetComponent<TextMeshProUGUI>();
+            percent = transform.Find("Download/percent").GetComponent<TextMeshProUGUI>();
             slider = transform.Find("Download/slider").GetComponent<Slider>();
             confirmAsync = transform.Find("Tip").GetComponent<XConfirmAsync>();
             bg = transform.Find("BG").GetComponent<RawImage>();

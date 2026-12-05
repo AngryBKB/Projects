@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using TMPro;
 using Framework.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,10 +9,10 @@ namespace Examples.Netcode.Counter
     public class CounterText : NetworkBehaviour
     {
         [SerializeField]
-        private Text autoText;
+        private TextMeshProUGUI autoText;
         
         [SerializeField]
-        private Text manualText;
+        private TextMeshProUGUI manualText;
 
         private readonly NetworkVariable<int> autoValue = new NetworkVariable<int>(0);
         private readonly NetworkVariable<int> manualValue = new NetworkVariable<int>(0);
@@ -83,7 +84,7 @@ namespace Examples.Netcode.Counter
             UpdateText(autoText, newValue);
         }
 
-        private static void UpdateText(Text text, int value)
+        private static void UpdateText(TextMeshProUGUI text, int value)
         {
             text.text = value.ToString();
         }

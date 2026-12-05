@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using TMPro;
 using Framework.Core;
 using Framework.Core.Game;
 using UnityEngine;
@@ -17,7 +18,7 @@ namespace Examples
         private GameObject reconnectOverlay;
 
         [SerializeField]
-        private Text reconnectText;
+        private TextMeshProUGUI reconnectText;
         
         private int connectingCount;
         private float maskElapsed = -1f;

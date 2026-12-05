@@ -1,4 +1,5 @@
 ﻿using Framework.GameplayAbilities;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,7 +14,7 @@ namespace Examples
         private Image mask;
 
         [SerializeField]
-        private Text stackText;
+        private TextMeshProUGUI stackText;
 
         private ActiveGameplayEffect activeEffect;
         private ActiveGameplayEffectTimeInfo timeInfo = new ActiveGameplayEffectTimeInfo();

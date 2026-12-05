@@ -1,4 +1,5 @@
 ﻿using System;
+using TMPro;
 using Framework.Core;
 using Framework.GameplayAbilities;
 using UnityEngine;
@@ -9,10 +10,10 @@ namespace Examples
 {
     public class HeadUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
-        public Text lvTxt;
+        public TextMeshProUGUI lvTxt;
         public Slider expSlider;
-        public Text expTxt;
-        public Text deathTimeTxt;
+        public TextMeshProUGUI expTxt;
+        public TextMeshProUGUI deathTimeTxt;
         
         private RPGUnit unit;
         private ActiveGameplayEffectTimeInfo timeInfo;

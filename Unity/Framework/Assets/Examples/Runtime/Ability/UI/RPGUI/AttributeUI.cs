@@ -1,4 +1,5 @@
 ﻿using System;
+using TMPro;
 using Framework.Core;
 using Framework.GameplayAbilities;
 using UnityEngine;
@@ -14,10 +15,10 @@ namespace Examples
         private GameplayAttribute attribute;
 
         [SerializeField]
-        private Text nameText;
+        private TextMeshProUGUI nameText;
         
         [SerializeField]
-        private Text numText;
+        private TextMeshProUGUI numText;
 
         [SerializeField]
         private AttributeUIFormatPolicy policy;

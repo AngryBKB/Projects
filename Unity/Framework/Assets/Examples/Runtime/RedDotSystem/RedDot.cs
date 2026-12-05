@@ -1,4 +1,5 @@
 ﻿using Framework.Core;
+using TMPro;
 using Framework.GameplayTags;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,7 +15,7 @@ namespace Examples
         private GameObject img;
 
         [SerializeField]
-        private Text text;
+        private TextMeshProUGUI text;
 
         private RedDotNode redDotNode;
         private int lastValue;
