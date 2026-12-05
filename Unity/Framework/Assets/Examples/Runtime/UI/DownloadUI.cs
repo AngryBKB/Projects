@@ -2,6 +2,7 @@
 using Framework.Core;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 using Framework.Core.Game;
 
 namespace Examples
@@ -15,7 +16,7 @@ namespace Examples
         private Text pauseTxt;
         private Button startBtn;
         private Button closeBtn;
-        private InputField inputField;
+        private TMP_InputField inputField;
         
         private ulong lastDownloadedBytes;
         private DownloadRequest request;
@@ -27,7 +28,7 @@ namespace Examples
             slider = transform.Find("slider").GetComponent<Slider>();
             speed = transform.Find("speed").GetComponent<Text>();
             progress = transform.Find("progress").GetComponent<Text>();
-            inputField = transform.Find("inputField").GetComponent<InputField>();
+            inputField = transform.Find("inputField").GetComponent<TMP_InputField>();
             startBtn = transform.Find("startBtn").GetComponent<Button>();
             pauseBtn = transform.Find("pauseBtn").GetComponent<Button>();
             pauseTxt = transform.Find("pauseBtn/XText").GetComponent<Text>();

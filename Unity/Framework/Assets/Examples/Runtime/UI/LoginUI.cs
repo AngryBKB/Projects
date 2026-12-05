@@ -1,5 +1,6 @@
 ﻿using Framework.Core;
 using UnityEngine.UI;
+using TMPro;
 using Framework.Core.Game;
 using Cysharp.Threading.Tasks;
 
@@ -11,10 +12,10 @@ namespace Examples
         private Button enterBtn;
         private Button skipBtn;
         private Text versionTxt;
-        private InputField ipIf;
-        private InputField portIf;
-        private InputField accountIf;
-        private InputField passwordIf;
+        private TMP_InputField ipIf;
+        private TMP_InputField portIf;
+        private TMP_InputField accountIf;
+        private TMP_InputField passwordIf;
         private string token;
 
         protected override void OnInit()
@@ -23,10 +24,10 @@ namespace Examples
             enterBtn = transform.Find("Enter/enterBtn").GetComponent<Button>();
             skipBtn = transform.Find("skipBtn").GetComponent<Button>();
             versionTxt = transform.Find("version").GetComponent<Text>();
-            ipIf = transform.Find<InputField>("account/ipIf");
-            portIf = transform.Find<InputField>("account/portIf");
-            accountIf = transform.Find("account/accountIf").GetComponent<InputField>();
-            passwordIf = transform.Find("account/passwordIf").GetComponent<InputField>();
+            ipIf = transform.Find<TMP_InputField>("account/ipIf");
+            portIf = transform.Find<TMP_InputField>("account/portIf");
+            accountIf = transform.Find("account/accountIf").GetComponent<TMP_InputField>();
+            passwordIf = transform.Find("account/passwordIf").GetComponent<TMP_InputField>();
 
             fixBtn.AddListener(() =>
             {

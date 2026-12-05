@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
+using TMPro;
 
 namespace Examples.Netcode
 {
@@ -11,8 +12,8 @@ namespace Examples.Netcode
     public class NetworkManagerUGUI : MonoBehaviour
     {
         public NetworkManager networkManager;
-        public InputField ipInputField;
-        public InputField portInputField;
+        public TMP_InputField ipInputField;
+        public TMP_InputField portInputField;
         public Button startHostBtn;
         public Button startServerBtn;
         public Button startClientBtn;
