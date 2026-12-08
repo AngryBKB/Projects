@@ -212,6 +212,7 @@ namespace Examples
             {
                 GameContext.sdk.SendUnityMessage(SDKType.NativeTest, "open native test", msg =>
                 {
+                    FloatingTextUI.ShowFloatingText(msg);
                     Log.DebugFormat("[NativeTest] Unity received: {0}", msg);
                 });
             });
