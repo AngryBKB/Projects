@@ -48,6 +48,7 @@ namespace Examples
         public XButton gpuDrivenBtn;
         public XButton chatBtn;
         public XButton scrollListDemoBtn;
+        public XButton nativeTestBtn;
         
         public TypeWriter typeWriter;
         public XTextMeshProUGUI timerTxt;
@@ -205,6 +206,16 @@ namespace Examples
             });
             
             scrollListDemoBtn.AddListener(() => GameContext.ui.OpenUI(UIType.ScrollListDemo));
+
+            nativeTestBtn = transform.Find("Root/RightPanel/nativeTestBtn").GetComponent<XButton>();
+            nativeTestBtn.AddListener(() =>
+            {
+                GameContext.sdk.SendUnityMessage(SDKType.NativeTest, "open native test", msg =>
+                {
+                    Log.DebugFormat("[NativeTest] Unity received: {0}", msg);
+                });
+            });
+
             downloadBtn.AddListener(() => GameContext.ui.OpenUI(UIType.Download));
             abilityBtn.AddListener(() => GameContext.procedure.Change<BattleProcedure>());
             quadTreeBtn.AddListener(() => GameContext.procedure.Change<QuadTreeProcedure>());

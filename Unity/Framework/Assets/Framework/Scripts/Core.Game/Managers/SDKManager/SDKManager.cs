@@ -1,8 +1,6 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using Framework.Logger;
-using Framework.Pool;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -11,63 +9,130 @@ namespace Framework.Core.Game
 {
     public class SDKManager : Manager
     {
-        private AndroidJavaObject javaObject;
-        private readonly Dictionary<SDKType, List<Callback<string>>> sdkEvents = new Dictionary<SDKType, List<Callback<string>>>(128);
+        private AndroidJavaClass bridgeClass;
+        private readonly Dictionary<int, PendingRequest> pendingRequests = new Dictionary<int, PendingRequest>(128);
+        private int nextRequestId;
+
+        private sealed class PendingRequest
+        {
+            public SDKType type;
+            public Callback<string> callback;
+        }
 
         private void Awake()
         {
 #if UNITY_ANDROID
-            javaObject = new AndroidJavaClass("com.unity3d.player.UnityPlayer").GetStatic<AndroidJavaObject>("currentActivity");
+            bridgeClass = new AndroidJavaClass("com.example.unitynative.UnityNativeBridge");
 #endif
         }
 
-        public void SendUnityMessage(SDKType type, string msg = "", Callback<string> onReceiveASMessage = null)
+        // Android 端必须原样回传 requestId，否则无法精确匹配回调。
+        // 返回本次分配的 requestId；0 表示没有注册回调或非 Android 平台。
+        public int SendUnityMessage(SDKType type, string msg = "", Callback<string> onReceiveASMessage = null)
         {
 #if UNITY_ANDROID
+            var requestId = 0;
             if (onReceiveASMessage != null)
             {
-                if (!sdkEvents.TryGetValue(type, out var events))
-                {
-                    events = new List<Callback<string>>();
-                    sdkEvents.Add(type, events);
-                }
-
-                events.Add(onReceiveASMessage);
+                requestId = ++nextRequestId;
+                pendingRequests[requestId] = new PendingRequest {type = type, callback = onReceiveASMessage};
             }
 
-            var jObject = new JObject {["type"] = (int) type, ["msg"] = msg};
-            javaObject.Call("ReceiveUnityMessage", jObject.ToString());
+            if (bridgeClass == null)
+            {
+                if (requestId != 0)
+                {
+                    pendingRequests.Remove(requestId);
+                }
+
+                Log.Error("[SDKManager] bridgeClass is null, Android bridge not initialized.");
+                return requestId;
+            }
+
+            var jObject = new JObject
+            {
+                ["type"] = (int) type,
+                ["msg"] = msg,
+                ["requestId"] = requestId
+            };
+
+            try
+            {
+                bridgeClass.CallStatic("ReceiveUnityMessage", jObject.ToString());
+            }
+            catch (Exception e)
+            {
+                if (requestId != 0)
+                {
+                    pendingRequests.Remove(requestId);
+                }
+
+                Log.Exception(e);
+            }
+
+            return requestId;
+#else
+            return 0;
 #endif
         }
 
+        // 由 Android 端通过 UnitySendMessage 调用，message 为 JSON：
+        // {"type": 0, "msg": "...", "requestId": 1}
         public void ReceiveASMessage(string message)
         {
             try
             {
-                var jsonData = JsonConvert.DeserializeObject<JObject>(message);//JsonMapper.ToObject(message);
-                var type = (SDKType) int.Parse(jsonData["type"].ToString());
-                if (sdkEvents.TryGetValue(type, out var events))
+                var jsonData = JsonConvert.DeserializeObject<JObject>(message);
+                if (jsonData == null)
                 {
-                    var temps = ListPool.Get<Callback<string>>();
-                    try
-                    {
-                        temps.AddRange(events);
-                        events.Clear();
-                    
-                        var msg = (string) jsonData["msg"];
-                        foreach (var @event in temps)
-                        {
-                            @event.Invoke(msg);
-                        }
-                    }
-                    catch (Exception e)
-                    {
-                        Log.Exception(e);
-                    }
-                    finally
-                    {
-                        ListPool.Release(temps);
-                    }
+                    Log.ErrorFormat("[SDKManager] null json from AS: {0}", message);
+                    return;
+                }
+
+                var typeToken = jsonData["type"];
+                if (typeToken == null)
+                {
+                    Log.ErrorFormat("[SDKManager] missing type from AS: {0}", message);
+                    return;
+                }
+
+                var requestIdToken = jsonData["requestId"];
+                if (requestIdToken == null)
+                {
+                    Log.ErrorFormat("[SDKManager] missing requestId from AS: {0}", message);
+                    return;
+                }
+
+                var type = (SDKType) int.Parse(typeToken.ToString());
+                var requestId = int.Parse(requestIdToken.ToString());
+                if (requestId <= 0)
+                {
+                    Log.ErrorFormat("[SDKManager] invalid requestId: {0}, message: {1}", requestId, message);
+                    return;
+                }
+
+                PendingRequest request;
+                if (!pendingRequests.TryGetValue(requestId, out request))
+                {
+                    Log.ErrorFormat("[SDKManager] unknown requestId: {0}, message: {1}", requestId, message);
+                    return;
+                }
+
+                pendingRequests.Remove(requestId);
+
+                if (request.type != type)
+                {
+                    Log.ErrorFormat("[SDKManager] request type mismatch, expected {0}, got {1}, requestId: {2}", request.type, type, requestId);
+                }
+
+                var msg = (string) jsonData["msg"];
+                try
+                {
+                    request.callback?.Invoke(msg);
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
                 }
             }
             catch (Exception e)
@@ -78,13 +143,13 @@ namespace Framework.Core.Game
 
         protected internal override void OnDispose()
         {
-            if (javaObject != null)
+            if (bridgeClass != null)
             {
-                javaObject.Dispose();
-                javaObject = null;
+                bridgeClass.Dispose();
+                bridgeClass = null;
             }
-            
-            sdkEvents.Clear();
+
+            pendingRequests.Clear();
         }
     }
 }
