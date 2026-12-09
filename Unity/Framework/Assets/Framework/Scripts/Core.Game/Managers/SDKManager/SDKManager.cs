@@ -3,13 +3,16 @@ using System.Collections.Generic;
 using Framework.Logger;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using UnityEngine;
 
 namespace Framework.Core.Game
 {
+    /// <summary>
+    /// 挂在 GameObject 上的 SDK 管理器。
+    /// 自身负责 requestId 回调协议，平台相关发送逻辑交给内部 handler。
+    /// </summary>
     public class SDKManager : Manager
     {
-        private AndroidJavaClass bridgeClass;
+        private SDKManagerHandler handler;
         private readonly Dictionary<int, PendingRequest> pendingRequests = new Dictionary<int, PendingRequest>(128);
         private int nextRequestId;
 
@@ -21,16 +24,13 @@ namespace Framework.Core.Game
 
         private void Awake()
         {
-#if UNITY_ANDROID
-            bridgeClass = new AndroidJavaClass("com.example.unitynative.UnityNativeBridge");
-#endif
+            handler = SDKManagerHandlerFactory.Create();
         }
 
-        // Android 端必须原样回传 requestId，否则无法精确匹配回调。
-        // 返回本次分配的 requestId；0 表示没有注册回调或非 Android 平台。
+        // Android 端必须原样回传 requestId。
+        // 返回本次分配的 requestId；0 表示没有注册回调。
         public int SendUnityMessage(SDKType type, string msg = "", Callback<string> onReceiveASMessage = null)
         {
-#if UNITY_ANDROID
             var requestId = 0;
             if (onReceiveASMessage != null)
             {
@@ -38,45 +38,18 @@ namespace Framework.Core.Game
                 pendingRequests[requestId] = new PendingRequest {type = type, callback = onReceiveASMessage};
             }
 
-            if (bridgeClass == null)
+            if (handler == null || !handler.SendMessage(type, msg, requestId))
             {
                 if (requestId != 0)
                 {
                     pendingRequests.Remove(requestId);
                 }
-
-                Log.Error("[SDKManager] bridgeClass is null, Android bridge not initialized.");
-                return requestId;
-            }
-
-            var jObject = new JObject
-            {
-                ["type"] = (int) type,
-                ["msg"] = msg,
-                ["requestId"] = requestId
-            };
-
-            try
-            {
-                bridgeClass.CallStatic("ReceiveUnityMessage", jObject.ToString());
-            }
-            catch (Exception e)
-            {
-                if (requestId != 0)
-                {
-                    pendingRequests.Remove(requestId);
-                }
-
-                Log.Exception(e);
             }
 
             return requestId;
-#else
-            return 0;
-#endif
         }
 
-        // 由 Android 端通过 UnitySendMessage 调用，message 为 JSON：
+        // 由 Android 端通过 UnitySendMessage 调用：
         // {"type": 0, "msg": "...", "requestId": 1}
         public void ReceiveASMessage(string message)
         {
@@ -85,21 +58,21 @@ namespace Framework.Core.Game
                 var jsonData = JsonConvert.DeserializeObject<JObject>(message);
                 if (jsonData == null)
                 {
-                    Log.ErrorFormat("[SDKManager] null json from AS: {0}", message);
+                    Log.ErrorFormat("[SDKManager] null json from native: {0}", message);
                     return;
                 }
 
                 var typeToken = jsonData["type"];
                 if (typeToken == null)
                 {
-                    Log.ErrorFormat("[SDKManager] missing type from AS: {0}", message);
+                    Log.ErrorFormat("[SDKManager] missing type from native: {0}", message);
                     return;
                 }
 
                 var requestIdToken = jsonData["requestId"];
                 if (requestIdToken == null)
                 {
-                    Log.ErrorFormat("[SDKManager] missing requestId from AS: {0}", message);
+                    Log.ErrorFormat("[SDKManager] missing requestId from native: {0}", message);
                     return;
                 }
 
@@ -137,16 +110,16 @@ namespace Framework.Core.Game
             }
             catch (Exception e)
             {
-                Log.ErrorFormat("error message from AS: {0}   exception: {1}", message, e.Message);
+                Log.ErrorFormat("error message from native: {0}   exception: {1}", message, e.Message);
             }
         }
 
         protected internal override void OnDispose()
         {
-            if (bridgeClass != null)
+            if (handler != null)
             {
-                bridgeClass.Dispose();
-                bridgeClass = null;
+                handler.Dispose();
+                handler = null;
             }
 
             pendingRequests.Clear();
